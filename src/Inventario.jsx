@@ -389,6 +389,14 @@ function MatrixTable({ latestMap, filtCat, onSedeClick, activeSedeCol, catOverri
   const groups = useMemo(()=>getAllProductsGrouped(catOverrides),[catOverrides]);
   const sedes = INVENTARIO_SEDES;
   const cats = filtCat ? [filtCat] : CAT_ORDER;
+  const latestDateBySede = useMemo(()=>{
+    const dates = {};
+    for (const [key, entry] of Object.entries(latestMap)) {
+      const sede = key.split("||")[0];
+      if (entry?.fecha && (!dates[sede] || entry.fecha > dates[sede])) dates[sede] = entry.fecha;
+    }
+    return dates;
+  },[latestMap]);
   const ref = useRef(null);
   useEffect(()=>{ ref.current?.focus(); },[]);
 
@@ -408,12 +416,15 @@ function MatrixTable({ latestMap, filtCat, onSedeClick, activeSedeCol, catOverri
             <th style={{ ...TH,position:"sticky",left:0,zIndex:11,background:"#fff",width:200,minWidth:200,borderRight:"1px solid #f0f0f0" }}>Insumo</th>
             {sedes.map(s=>(
               <th key={s} onClick={()=>onSedeClick(s===activeSedeCol?null:s)}
-                style={{ ...TH,cursor:"pointer",minWidth:65,maxWidth:80,textAlign:"center",
+                style={{ ...TH,cursor:"pointer",minWidth:78,maxWidth:100,textAlign:"center",
                   background:s===activeSedeCol?"#1a1a1a":"#fff",
                   color:s===activeSedeCol?"#fff":"#737373",
                   transition:"background 0.1s" }}
                 title={s}>
-                {s.length>9?s.slice(0,8)+"…":s}
+                <div>{s.length>9?s.slice(0,8)+"…":s}</div>
+                <div style={{ fontSize:9,fontWeight:400,marginTop:3,opacity:0.8 }}>
+                  {latestDateBySede[s]?fdateYear(latestDateBySede[s]):"Sin registro"}
+                </div>
               </th>
             ))}
           </tr>
@@ -461,7 +472,7 @@ function MatrixTable({ latestMap, filtCat, onSedeClick, activeSedeCol, catOverri
                                 opacity:sede===activeSedeCol?1:1,
                                 outline:sede===activeSedeCol?"2px solid #1a1a1a":"none",
                                 outlineOffset:-1 }}
-                                title={entry?`${entry.cantidad} · ${fdate(entry.fecha)} (mín ${min})`:`Sin dato (mín ${min})`}>
+                                title={entry?`${p.producto} · ${sede}\nÚltima actualización: ${fdateYear(entry.fecha)}\nStock actual: ${entry.cantidad} · Mínimo: ${min}`:`${p.producto} · ${sede}\nSin registro de inventario (mínimo: ${min})`}>
                                 {entry?.cantidad??<span style={{ color:"#e5e5e5",fontSize:9 }}>—</span>}
                               </td>
                             );
