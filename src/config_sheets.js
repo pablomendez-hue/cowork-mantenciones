@@ -48,6 +48,17 @@ export function parseSedeCM(configRows) {
   return map;
 }
 
+// Additional inventory locations assigned to a commercial user.
+export function parseExtraSedesCM(configRows) {
+  const map = {};
+  for (const r of configRows) {
+    if (r.tipo !== "sede_cm_extra" || !r.clave || !r.valor) continue;
+    const sede = canonicalSede(r.valor);
+    if (!isRetiredSede(sede)) (map[r.clave.toLowerCase()] ||= []).push(sede);
+  }
+  return map;
+}
+
 // Returns extra users added via UI: [{name, email, role}]
 export function parseExtraUsers(configRows) {
   const users = [];

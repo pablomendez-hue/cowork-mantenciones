@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { INVENTARIO_CATALOG, INVENTARIO_SEDES } from "./inventario_catalog.js";
 import { INVENTARIO_EXCEL_LATEST, INVENTARIO_EXCEL_TREND } from "./inventario_history.js";
 import { fetchInventario, saveInventarioRegistro, updateInventarioRecord, deleteInventarioRecord } from "./inventario_sheets.js";
-import { upsertConfig, fetchConfig, parseProdCat, parseBreakeven, parseProdGlobal, parseSedeCM } from "./config_sheets.js";
+import { upsertConfig, fetchConfig, parseProdCat, parseBreakeven, parseProdGlobal, parseSedeCM, parseExtraSedesCM } from "./config_sheets.js";
 import { USERS, today } from "./constants.js";
 import { canonicalSede, isRetiredSede } from "./sedes.js";
 import { canonicalProducto } from "./productos.js";
@@ -1312,9 +1312,12 @@ function FormRegistro({ sede, records=[], user, conn, onSaved, isPreview, breake
 // ══════════════════════════════════════════════════════════════════════════════
 // CM VIEW
 // ══════════════════════════════════════════════════════════════════════════════
-function InventarioCM({ user, records, onSaved, conn, breakevenMap={}, globalExtraProds=[], onAddProd, deletedProds=new Set(), onSync, syncing, syncMsg, cmSede }) {
+function InventarioCM({ user, records, onSaved, conn, breakevenMap={}, globalExtraProds=[], onAddProd, deletedProds=new Set(), onSync, syncing, syncMsg, cmSede, extraSedes=[] }) {
   // cmSede prop (from Sheets config) takes priority over localStorage fallback
-  const sede = cmSede || getCMSede(user.email);
+  const primarySede = cmSede || getCMSede(user.email);
+  const allowedSedes = [...new Set([primarySede, ...extraSedes].filter(Boolean))];
+  const [selectedSede, setSelectedSede] = useState("");
+  const sede = allowedSedes.includes(selectedSede) ? selectedSede : allowedSedes[0] || null;
   const [tab, setTab] = useState("registrar");
   const latestMap = useMemo(()=>buildLatestMap(records),[records]);
   const trendMap  = useMemo(()=>buildTrendMap(records),[records]);
@@ -1347,7 +1350,9 @@ function InventarioCM({ user, records, onSaved, conn, breakevenMap={}, globalExt
 
       {/* Header — sync button always visible regardless of sede */}
       <div style={{ padding:"12px 20px",borderBottom:"1px solid #f0f0f0",display:"flex",alignItems:"center",gap:16,flexShrink:0 }}>
-        <div style={{ fontSize:14,fontWeight:700 }}>{sede || <span style={{ color:"#b3b3b3",fontWeight:400,fontSize:12 }}>Sin sede asignada</span>}</div>
+        <div style={{ fontSize:14,fontWeight:700 }}>{allowedSedes.length > 1
+          ? <select value={sede||""} onChange={e=>setSelectedSede(e.target.value)} style={{...I,width:190,padding:"5px 8px",fontWeight:700}} aria-label="Sede de inventario">{allowedSedes.map(s=><option key={s} value={s}>{s}</option>)}</select>
+          : sede || <span style={{ color:"#b3b3b3",fontWeight:400,fontSize:12 }}>Sin sede asignada</span>}</div>
         {sede && (
           <div style={{ display:"flex",gap:4 }}>
             {navBtn("registrar","Registrar")}
@@ -1370,7 +1375,7 @@ function InventarioCM({ user, records, onSaved, conn, breakevenMap={}, globalExt
         </div>
       ) : (
         <div style={{ flex:1,overflowY:"auto",overflowX:"auto",padding:"20px 24px" }}>
-          {tab==="registrar"&&<FormRegistro sede={sede} records={records} user={user} conn={conn} onSaved={onSaved} breakevenMap={breakevenMap} globalExtraProds={globalExtraProds} onAddProd={onAddProd} deletedProds={deletedProds}
+          {tab==="registrar"&&<FormRegistro key={sede} sede={sede} records={records} user={user} conn={conn} onSaved={onSaved} breakevenMap={breakevenMap} globalExtraProds={globalExtraProds} onAddProd={onAddProd} deletedProds={deletedProds}
             onDeleteRecord={async id=>{ const upd=records.filter(x=>x.id!==id); onSaved(upd); setCached(upd); if(conn){try{await deleteInventarioRecord(id);}catch(e){console.error(e);onSaved(records);setCached(records);alert("Error al eliminar el registro de Sheets. Intenta de nuevo.");}} }}/>}
           {tab==="historial"&&<HistorialSede sede={sede} records={records} latestMap={latestMap}
             canDelete={true}
@@ -1789,6 +1794,7 @@ export default function Inventario({ user, conn }) {
   const [deletedProds, setDeletedProds] = useState(new Set());
   // sedeCM: maps email → sede for CM users — read from localStorage initially, updated on load/sync
   const [sedeCM, setSedeCM] = useState(getSedeCMMap);
+  const [extraSedesCM, setExtraSedesCM] = useState({});
 
   const applyConfig = (configRows) => {
     setCatOverrides(parseProdCat(configRows));
@@ -1797,6 +1803,7 @@ export default function Inventario({ user, conn }) {
     setDeletedProds(parseDeletedProds(configRows));
     const scm = parseSedeCM(configRows);
     setSedeCM(scm);
+    setExtraSedesCM(parseExtraSedesCM(configRows));
     localStorage.setItem("cw_sede_cm", JSON.stringify(scm));
   };
 
@@ -1922,5 +1929,5 @@ export default function Inventario({ user, conn }) {
 
   return isAdmin
     ? <InventarioAdmin records={records} user={user} conn={conn} onSaved={setRecords} catOverrides={catOverrides} breakevenMap={breakevenMap} onCatOverride={onCatOverride} onBreakevenChange={onBreakevenChange} extraProds={extraProds} onAddProd={onAddProd} onRemoveProd={onRemoveProd} deletedProds={deletedProds} onDeleteCatalogProd={onDeleteCatalogProd} onSync={handleSync} syncing={syncing} syncMsg={syncMsg}/>
-    : <InventarioCM user={user} records={records} onSaved={setRecords} conn={conn} breakevenMap={breakevenMap} globalExtraProds={extraProds} onAddProd={onAddProd} deletedProds={deletedProds} onSync={handleSync} syncing={syncing} syncMsg={syncMsg} cmSede={cmSede}/>;
+    : <InventarioCM user={user} records={records} onSaved={setRecords} conn={conn} breakevenMap={breakevenMap} globalExtraProds={extraProds} onAddProd={onAddProd} deletedProds={deletedProds} onSync={handleSync} syncing={syncing} syncMsg={syncMsg} cmSede={cmSede} extraSedes={extraSedesCM[user.email.toLowerCase()]||[]}/>;
 }
