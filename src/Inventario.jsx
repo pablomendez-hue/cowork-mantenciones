@@ -469,8 +469,7 @@ function MatrixTable({ latestMap, filtCat, onSedeClick, activeSedeCol, catOverri
                             const cs=CELL_STYLE[level];
                             return (
                               <td key={sede} style={{ ...TD,...cs,
-                                opacity:sede===activeSedeCol?1:1,
-                                outline:sede===activeSedeCol?"2px solid #1a1a1a":"none",
+                                outline:sede===activeSedeCol&&entry?.fecha===latestDateBySede[sede]?"2px solid #1a1a1a":"none",
                                 outlineOffset:-1 }}
                                 title={entry?`${p.producto} · ${sede}\nÚltima actualización: ${fdateYear(entry.fecha)}\nStock actual: ${entry.cantidad} · Mínimo: ${min}`:`${p.producto} · ${sede}\nSin registro de inventario (mínimo: ${min})`}>
                                 {entry?.cantidad??<span style={{ color:"#e5e5e5",fontSize:9 }}>—</span>}
