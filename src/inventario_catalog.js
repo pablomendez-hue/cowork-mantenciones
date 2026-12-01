@@ -466,4 +466,4 @@ export const INVENTARIO_CATALOG = Object.fromEntries(
     return [sede, [...normalized.values()]];
   })
 );
-export const INVENTARIO_SEDES = ["Abedules", "Alto el Golf", "Apoquindo", "Cerro el Plomo", "Chery", "Coldwell", "Kennedy", "Londres 43 - PPD", "Nido 9", "Neohaus", "Nueva Las Condes", "Plaza Egaña", "S2GO", "Salesforce", "Santa Lucia", "Suecia", "Vespucio"];
+export const INVENTARIO_SEDES = ["Abedules", "Alto el Golf", "Cerro el Plomo", "Chery", "Coldwell", "Kennedy", "Londres 43 - PPD", "Nido 9", "Neohaus", "Nueva Las Condes", "Plaza Egaña", "S2GO", "Salesforce", "Santa Lucia", "Suecia", "Vespucio"];

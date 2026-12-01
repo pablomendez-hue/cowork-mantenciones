@@ -17,7 +17,7 @@ export const PRIORITY = {
   Urgente: { color: "#dc2626", dot: "#ef4444" },
 };
 export const SEDES = [
-  "Abedules","Alto el Golf","Apoquindo","BCI-1 Kennedy","Cencosud-1",
+  "Abedules","Alto el Golf","BCI-1 Kennedy","Cencosud-1",
   "Cerro el Plomo","Holanda","Londres","Nido 9","MUT",
   "Neohaus","Nueva Las Condes","Plaza Ega\u00f1a","Principe de Gales",
   "Rosario Norte","S2GO","Salesforce","San Sebastian - MACH",

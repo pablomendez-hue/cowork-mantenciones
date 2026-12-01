@@ -1,4 +1,5 @@
 export const RETIRED_SEDES = [
+  "Apoquindo",
   "Liquidos",
   "Florida Center",
   "Isidora",
