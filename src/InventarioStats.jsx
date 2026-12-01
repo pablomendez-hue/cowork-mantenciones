@@ -18,14 +18,14 @@ function buildLatest(live){
   for(const[k,v]of Object.entries(INVENTARIO_EXCEL_LATEST)){
     const[sede,proveedor,rawProducto]=k.split("||");
     const producto=canonicalProducto(rawProducto);
-    if(!producto)continue;
+    if(isRetiredSede(sede)||!producto)continue;
     const key=`${sede}||${proveedor}||${producto}`;
     if(!m[key]||v.fecha>=m[key].fecha)m[key]=v;
   }
   for(const r of live){
     if(r.tipo!=="stock")continue;
     const producto=canonicalProducto(r.producto);
-    if(!producto)continue;
+    if(isRetiredSede(r.sede)||!producto)continue;
     const k=`${r.sede}||${r.proveedor}||${producto}`;
     if(!m[k]||r.fecha>=m[k].fecha)m[k]={fecha:r.fecha,cantidad:r.cantidad};
   }
@@ -36,14 +36,14 @@ function buildTrend(live){
   for(const[k,v]of Object.entries(INVENTARIO_EXCEL_TREND)){
     const[sede,proveedor,rawProducto]=k.split("||");
     const producto=canonicalProducto(rawProducto);
-    if(!producto)continue;
+    if(isRetiredSede(sede)||!producto)continue;
     const key=`${sede}||${proveedor}||${producto}`;
     m[key]=[...(m[key]||[]),...v];
   }
   for(const r of live){
     if(r.tipo!=="stock")continue;
     const producto=canonicalProducto(r.producto);
-    if(!producto)continue;
+    if(isRetiredSede(r.sede)||!producto)continue;
     const k=`${r.sede}||${r.proveedor}||${producto}`;
     if(!m[k])m[k]=[];
     m[k].push([r.fecha,r.cantidad]);

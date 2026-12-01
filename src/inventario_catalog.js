@@ -1,4 +1,5 @@
 import { canonicalProducto } from "./productos.js";
+import { isRetiredSede } from "./sedes.js";
 
 // Catálogo de origen. La exportación pública se normaliza al final del archivo.
 const RAW_INVENTARIO_CATALOG = {
@@ -449,7 +450,7 @@ const RAW_INVENTARIO_CATALOG = {
 };
 
 export const INVENTARIO_CATALOG = Object.fromEntries(
-  Object.entries(RAW_INVENTARIO_CATALOG).map(([sede, products]) => {
+  Object.entries(RAW_INVENTARIO_CATALOG).filter(([sede])=>!isRetiredSede(sede)).map(([sede, products]) => {
     const normalized = new Map();
     for (const product of products) {
       const producto = canonicalProducto(product.producto);
@@ -465,4 +466,4 @@ export const INVENTARIO_CATALOG = Object.fromEntries(
     return [sede, [...normalized.values()]];
   })
 );
-export const INVENTARIO_SEDES = ["Abedules", "Alto el Golf", "Apoquindo", "Cerro el Plomo", "Chery", "Coldwell", "Kennedy", "Londres 43 - PPD", "Nido 9", "Neohaus", "Nueva Las Condes", "Plaza Egaña", "S2GO", "Salesforce", "Santa Lucia", "Startuplab.01", "Suecia", "Vespucio"];
+export const INVENTARIO_SEDES = ["Abedules", "Alto el Golf", "Apoquindo", "Cerro el Plomo", "Chery", "Coldwell", "Kennedy", "Londres 43 - PPD", "Nido 9", "Neohaus", "Nueva Las Condes", "Plaza Egaña", "S2GO", "Salesforce", "Santa Lucia", "Suecia", "Vespucio"];

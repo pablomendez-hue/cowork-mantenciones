@@ -5,6 +5,7 @@ export const RETIRED_SEDES = [
   "Los Militares - NACE",
   "Manuel Montt",
   "Tobalaba-P3",
+  "Startuplab.01",
 ];
 
 function sedeKey(sede) {
@@ -20,6 +21,11 @@ const RETIRED_SEDE_KEYS = new Set(RETIRED_SEDES.map(sedeKey));
 
 export function isRetiredSede(sede) {
   return RETIRED_SEDE_KEYS.has(sedeKey(sede));
+}
+
+// StartupLab sigue disponible para inventario, pero no para mantenciones.
+export function isRetiredMantencionSede(sede) {
+  return isRetiredSede(sede) || sedeKey(sede) === "startuplab";
 }
 
 // Keep historical rows in Sheets readable after a sede is renamed.

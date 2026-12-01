@@ -67,7 +67,7 @@ function buildLatestMap(liveRecords) {
     const [sede, proveedor, rawProducto] = k.split("||");
     const producto = canonicalProducto(rawProducto);
     const fecha=normalizeDate(v.fecha);
-    if(!producto||!fecha||fecha>today())continue;
+    if(isRetiredSede(sede)||!producto||!fecha||fecha>today())continue;
     const key = `${sede}||${proveedor}||${producto}`;
     if (!map[key] || fecha >= map[key].fecha) map[key] = { fecha, cantidad:v.cantidad };
   }
@@ -75,7 +75,7 @@ function buildLatestMap(liveRecords) {
     if (r.tipo !== "stock") continue;
     const producto=canonicalProducto(r.producto);
     const fecha=normalizeDate(r.fecha);
-    if(!producto||!fecha||fecha>today())continue;
+    if(isRetiredSede(r.sede)||!producto||!fecha||fecha>today())continue;
     const key = `${r.sede}||${r.proveedor}||${producto}`;
     if (!map[key] || fecha >= map[key].fecha) map[key] = { fecha, cantidad:r.cantidad };
   }
@@ -87,7 +87,7 @@ function buildTrendMap(liveRecords) {
   for (const [k,v] of Object.entries(INVENTARIO_EXCEL_TREND)) {
     const [sede, proveedor, rawProducto] = k.split("||");
     const producto = canonicalProducto(rawProducto);
-    if(!producto)continue;
+    if(isRetiredSede(sede)||!producto)continue;
     const key = `${sede}||${proveedor}||${producto}`;
     const entries=v.map(([f,q])=>[normalizeDate(f),q]).filter(([f])=>f&&f<=today());
     map[key]=[...(map[key]||[]),...entries];
@@ -96,7 +96,7 @@ function buildTrendMap(liveRecords) {
     if (r.tipo !== "stock") continue;
     const producto=canonicalProducto(r.producto);
     const fecha=normalizeDate(r.fecha);
-    if(!producto||!fecha||fecha>today())continue;
+    if(isRetiredSede(r.sede)||!producto||!fecha||fecha>today())continue;
     const key = `${r.sede}||${r.proveedor}||${producto}`;
     if (!map[key]) map[key] = [];
     map[key].push([fecha, r.cantidad]);

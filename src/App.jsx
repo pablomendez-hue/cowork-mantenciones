@@ -4,7 +4,7 @@ import { isConfigured, fetchAllTickets, createTicket, updateTicket, deleteTicket
 import { fetchConfig, upsertConfig, parseSedeCM, parseExtraUsers, parseRoleOverrides } from "./config_sheets.js";
 import Inventario from "./Inventario.jsx";
 import InventarioStats from "./InventarioStats.jsx";
-import { isRetiredSede } from "./sedes.js";
+import { isRetiredMantencionSede } from "./sedes.js";
 
 const DEMO = [
   {id:1,num:1,category:"Servicio Adicional",desc:"Instalacion tomacorrientes piso 7",sede:"Suecia",priority:"Alta",stage:"finalizado",by:"Ana Rondon",date:"2026-01-21",provider:"Servicios IA SPA",amount:642600,payment:"100",closedAt:"2026-02-01",execDate:"2026-01-28",comments:[],assignee:"Luis Morales"},
@@ -13,8 +13,8 @@ const DEMO = [
   {id:4,num:4,category:"Aire Acondicionado",desc:"Revision gas split oficina 301",sede:"Plaza Egana",priority:"Media",stage:"requerimiento",by:"Vito Lacasella",date:"2026-02-17",provider:null,amount:null,payment:null,closedAt:null,execDate:null,comments:[],assignee:null},
 ];
 function getCSedes(){try{return JSON.parse(localStorage.getItem("cw_sedes")||"[]")}catch{return[]}}
-function saveCSede(s){const l=getCSedes();if(!isRetiredSede(s)&&!l.includes(s)&&!SEDES.includes(s)){l.push(s);localStorage.setItem("cw_sedes",JSON.stringify(l))}}
-function allSedes(){return[...SEDES,...getCSedes()].filter(s=>!isRetiredSede(s)).sort((a,b)=>a.localeCompare(b))}
+function saveCSede(s){const l=getCSedes();if(!isRetiredMantencionSede(s)&&!l.includes(s)&&!SEDES.includes(s)){l.push(s);localStorage.setItem("cw_sedes",JSON.stringify(l))}}
+function allSedes(){return[...SEDES,...getCSedes()].filter(s=>!isRetiredMantencionSede(s)).sort((a,b)=>a.localeCompare(b))}
 function getProvs(){try{return JSON.parse(localStorage.getItem("cw_provs")||"[]")}catch{return[]}}
 function saveProv(n){if(!n)return;const l=getProvs();if(!l.includes(n)){l.push(n);localStorage.setItem("cw_provs",JSON.stringify(l))}}
 function getCurUser(){try{return JSON.parse(localStorage.getItem("cw_user"))}catch{return null}}
@@ -52,7 +52,7 @@ function LoginScreen({onLogin}){
 }
 function SedeSelect({value,onChange}){
   const[ot,setOt]=useState(false);const[c,setC]=useState("");const ss=allSedes();
-  const sv=()=>{if(c.trim()){saveCSede(c.trim());onChange(c.trim());setOt(false);setC("")}};
+  const sv=()=>{if(c.trim()&&!isRetiredMantencionSede(c.trim())){saveCSede(c.trim());onChange(c.trim());setOt(false);setC("")}};
   if(ot)return(<div style={{display:"flex",gap:4}}><input value={c} onChange={e=>setC(e.target.value)} placeholder="Nombre sede..." style={{...I,flex:1}} onKeyDown={e=>e.key==="Enter"&&sv()} autoFocus/><button onClick={sv} disabled={!c.trim()} style={{...BP,padding:"8px 10px",opacity:c.trim()?1:0.35}}>OK</button><button onClick={()=>{setOt(false);setC("")}} style={{...BD,padding:"8px 10px"}}>X</button></div>);
   return(<select value={value} onChange={e=>{const v=e.target.value;if(v==="__o__"){setOt(true);onChange("")}else onChange(v)}} style={{...I,cursor:"pointer"}}><option value="">Seleccionar...</option>{ss.map(s=><option key={s} value={s}>{s}</option>)}<option value="__o__">+ Otra sede...</option></select>);
 }

@@ -21,7 +21,7 @@ export const SEDES = [
   "Cerro el Plomo","Holanda","Londres","Nido 9","MUT",
   "Neohaus","Nueva Las Condes","Plaza Ega\u00f1a","Principe de Gales",
   "Rosario Norte","S2GO","Salesforce","San Sebastian - MACH",
-  "Santa Lucia","Startuplab.01","StartupLab","Suecia","Vespucio",
+  "Santa Lucia","Suecia","Vespucio",
 ];
 export const USERS = [
   { name:"Luis Morales", email:"luis.morales@co-work.cl", role:"ops" },
